@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhisperBox — Send Zeyad Anonymous Messages</title>
+  <style>
+    :root {
+      --bg-1: #0b0b12;
+      --bg-2: #161026;
+      --card: rgba(24, 22, 38, 0.88);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --text: #f5f5fa;
+      --muted: #9e9cb5;
+      --accent-1: #ff2e93;
+      --accent-2: #7c3aed;
+      --accent-3: #00d4ff;
+      --success: #10b981;
+      --danger: #ef4444;
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 46, 147, 0.22), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(124, 58, 237, 0.25), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(0, 212, 255, 0.14), transparent 45%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 64px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      box-shadow: 0 8px 24px rgba(255, 46, 147, 0.35);
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .status-dot.offline {
+      background: #f59e0b;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 5px;
+      margin-bottom: 18px;
+      gap: 5px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.35);
+    }
+
+    .badge {
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* Main Card */
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .profile-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .handle {
+      font-size: 0.9rem;
+      color: var(--accent-3);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .prompt-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+
+    .anon-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: #d8d6eb;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .textarea-wrap {
+      position: relative;
+      margin-top: 14px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      border-radius: 18px;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      background: rgba(10, 10, 18, 0.72);
+      color: var(--text);
+      padding: 16px;
+      font-size: 1rem;
+      line-height: 1.5;
+      font-family: inherit;
+      outline: none;
+      transition: 0.2s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 4px rgba(255, 46, 147, 0.15);
+    }
+
+    textarea::placeholder {
+      color: #7c7996;
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      padding: 15px 20px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: 0.2s ease;
+      box-shadow: 0 12px 28px rgba(255, 46, 147, 0.32);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px rgba(255, 46, 147, 0.42);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Sent Confirmation State */
+    .sent-box {
+      text-align: center;
+      padding: 24px 10px;
+    }
+
+    .sent-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--success);
+      font-size: 1.8rem;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+    }
+
+    .sent-box h2 {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+
+    .sent-box p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    /* Inbox Section */
+    .inbox-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 8px;
+    }
+
+    .inbox-header h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .inbox-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-small {
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-small:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .message-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 16px;
+      transition: 0.2s ease;
+    }
+
+    .msg-card:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .msg-text {
+      font-size: 0.98rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .msg-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: none;
+      color: var(--text);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .icon-btn.del:hover {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+
+    .empty-state span {
+      font-size: 2.2rem;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: #191729;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .close-x {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(10, 10, 18, 0.75);
+      color: #fff;
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--accent-3);
+    }
+
+    .pin-input {
+      text-align: center;
+      font-size: 1.35rem;
+      letter-spacing: 0.45em;
+      font-weight: 800;
+    }
+
+    .pin-error {
+      color: #fca5a5;
+      font-size: 0.82rem;
+      margin-top: -6px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    /* Story Card Preview */
+    .story-preview {
+      background: linear-gradient(145deg, #ff2e93, #7c3aed 55%, #1d4ed8);
+      border-radius: 20px;
+      padding: 22px;
+      color: #fff;
+      margin-bottom: 14px;
+      box-shadow: 0 14px 30px rgba(124, 58, 237, 0.35);
+    }
+
+    .story-q-box {
+      background: rgba(255, 255, 255, 0.96);
+      color: #12111d;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .story-q-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #7c3aed;
+      margin-bottom: 6px;
+    }
+
+    .story-q-text {
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .story-reply-text {
+      font-size: 0.95rem;
+      font-weight: 600;
+      line-height: 1.45;
+      min-height: 22px;
+      white-space: pre-wrap;
+    }
+
+    .story-footer {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      opacity: 0.9;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1f1d33;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transition: 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-logo">✉</div>
+        <div>
+          <div>WhisperBox</div>
+          <div class="status-pill" id="syncStatus">
+            <span class="status-dot offline" id="syncDot"></span>
+            <span id="syncText">Connecting...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn-ghost" id="openShareBtn" type="button">🔗 Share Link</button>
+      </div>
+    </div>
+
+    <!-- Mode Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" id="tabSendBtn" type="button">
+        <span>Send Message</span>
+      </button>
+      <button class="tab-btn" id="tabInboxBtn" type="button">
+        <span>🔒 Inbox</span>
+        <span class="badge hidden" id="inboxCount">0</span>
+      </button>
+    </div>
+
+    <!-- SEND VIEW -->
+    <section class="card" id="sendView">
+      <div id="composeState">
+        <div class="profile-header">
+          <div class="handle" id="displayHandle">@zeyad</div>
+          <h1 class="prompt-title" id="displayPrompt">Send Zeyad anonymous messages!</h1>
+          <div class="anon-pill">🛡️ 100% Anonymous — your identity stays hidden</div>
+        </div>
+
+        <form id="messageForm">
+          <div class="textarea-wrap">
+            <textarea
+              id="messageInput"
+              placeholder="Write anything anonymously..."
+              required
+            ></textarea>
+          </div>
+
+          <button class="btn-primary" id="sendBtn" type="submit">
+            Send Anonymously ✨
+          </button>
+        </form>
+      </div>
+
+      <div class="sent-box hidden" id="sentState">
+        <div class="sent-icon">✓</div>
+        <h2>Message Sent!</h2>
+        <p>Your anonymous message has been delivered to <strong id="sentToName">Zeyad</strong>.</p>
+        <button class="btn-secondary" id="sendAnotherBtn" type="button">
+          Send Another Message
+        </button>
+      </div>
+    </section>
+
+    <!-- INBOX VIEW -->
+    <section class="card hidden" id="inboxView">
+      <div class="inbox-header">
+        <h2>Anonymous Inbox</h2>
+        <div class="inbox-actions">
+          <button class="btn-small" id="lockInboxBtn" type="button">🔒 Lock</button>
+          <button class="btn-small" id="clearAllBtn" type="button">Clear All</button>
+        </div>
+      </div>
+      <div class="message-list" id="messageList"></div>
+    </section>
+  </div>
+
+  <!-- PIN Lock Modal -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>🔒 Owner Inbox PIN</h3>
+        <button class="close-x" id="closePinBtn" type="button">✕</button>
+      </div>
+      <form id="pinForm">
+        <label class="field-label" for="pinInput">Enter your secret PIN to view messages</label>
+        <input
+          class="input pin-input"
+          id="pinInput"
+          type="password"
+          inputmode="numeric"
+          placeholder="••••"
+          required
+        />
+        <div class="pin-error" id="pinError">Wrong PIN. Try again.</div>
+        <button class="btn-primary" type="submit">Unlock Inbox</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Share Link Modal -->
+  <div class="modal-backdrop" id="shareModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Share Your WhisperBox</h3>
+        <button class="close-x" id="closeShareBtn" type="button">✕</button>
+      </div>
+
+      <label class="field-label" for="ownerNameInput">Display Name</label>
+      <input class="input" id="ownerNameInput" type="text" value="Zeyad" />
+
+      <label class="field-label" for="shareUrlInput">Your Shareable Link</label>
+      <input class="input" id="shareUrlInput" type="text" readonly />
+
+      <button class="btn-primary" id="copyLinkBtn" type="button">Copy Link</button>
+    </div>
+  </div>
+
+  <!-- Story Reply Card Modal -->
+  <div class="modal-backdrop" id="storyModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Story Reply Card</h3>
+        <button class="close-x" id="closeStoryBtn" type="button">✕</button>
+      </div>
+
+      <div class="story-preview" id="storyPreview">
+        <div class="story-q-box">
+          <div class="story-q-label">Anonymous Message</div>
+          <div class="story-q-text" id="storyQuestionText"></div>
+        </div>
+        <div class="story-reply-text" id="storyReplyPreview"></div>
+        <div class="story-footer" id="storyFooterHandle">@zeyad</div>
+      </div>
+
+      <label class="field-label" for="storyReplyInput">Your Reply / Caption</label>
+      <input
+        class="input"
+        id="storyReplyInput"
+        type="text"
+        placeholder="Type your reply to show on the card..."
+      />
+
+      <button class="btn-primary" id="copyStoryTextBtn" type="button">
+        Copy Q&amp;A Text for Story
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      doc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    // Your Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyCSNJ9SKhUtu8gTS5ntcheioJmng6vrRHA",
+      authDomain: "whisper-box-d3377.firebaseapp.com",
+      projectId: "whisper-box-d3377",
+      storageBucket: "whisper-box-d3377.firebasestorage.app",
+      messagingSenderId: "622591439921",
+      appId: "1:622591439921:web:4915f3a7c769ae2c449110",
+      measurementId: "G-XVWCD4T587"
+    };
+
+    const SECRET_PIN = "8888";
+    let isInboxUnlocked = false;
+    let pendingInboxNavigation = false;
+
+    const LOCAL_STORAGE_KEY = "whisperbox_messages_zeyad_v1";
+    const PROFILE_STORAGE_KEY = "whisperbox_profile_zeyad_v1";
+
+    let db = null;
+    let cloudEnabled = false;
+    let messages = [];
+    let profile = {
+      name: "Zeyad",
+      handle: "@zeyad"
+    };
+
+    // DOM Elements
+    const tabSendBtn = document.getElementById("tabSendBtn");
+    const tabInboxBtn = document.getElementById("tabInboxBtn");
+    const sendView = document.getElementById("sendView");
+    const inboxView = document.getElementById("inboxView");
+    const inboxCount = document.getElementById("inboxCount");
+
+    const composeState = document.getElementById("composeState");
+    const sentState = document.getElementById("sentState");
+    const messageForm = document.getElementById("messageForm");
+    const messageInput = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const sendAnotherBtn = document.getElementById("sendAnotherBtn");
+
+    const displayHandle = document.getElementById("displayHandle");
+    const displayPrompt = document.getElementById("displayPrompt");
+    const sentToName = document.getElementById("sentToName");
+
+    const messageList = document.getElementById("messageList");
+    const clearAllBtn = document.getElementById("clearAllBtn");
+    const lockInboxBtn = document.getElementById("lockInboxBtn");
+
+    const syncDot = document.getElementById("syncDot");
+    const syncText = document.getElementById("syncText");
+
+    // PIN Modal
+    const pinModal = document.getElementById("pinModal");
+    const closePinBtn = document.getElementById("closePinBtn");
+    const pinForm = document.getElementById("pinForm");
+    const pinInput = document.getElementById("pinInput");
+    const pinError = document.getElementById("pinError");
+
+    // Share Modal
+    const shareModal = document.getElementById("shareModal");
+    const openShareBtn = document.getElementById("openShareBtn");
+    const closeShareBtn = document.getElementById("closeShareBtn");
+    const ownerNameInput = document.getElementById("ownerNameInput");
+    const shareUrlInput = document.getElementById("shareUrlInput");
+    const copyLinkBtn = document.getElementById("copyLinkBtn");
+
+    // Story Modal
+    const storyModal = document.getElementById("storyModal");
+    const closeStoryBtn = document.getElementById("closeStoryBtn");
+    const storyQuestionText = document.getElementById("storyQuestionText");
+    const storyReplyInput = document.getElementById("storyReplyInput");
+    const storyReplyPreview = document.getElementById("storyReplyPreview");
+    const storyFooterHandle = document.getElementById("storyFooterHandle");
+    const copyStoryTextBtn = document.getElementById("copyStoryTextBtn");
+
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2400);
+    }
+
+    function formatTime(ms) {
+      if (!ms) return "Just now";
+      const diff = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+      if (diff < 10) return "Just now";
+      if (diff < 60) return `${diff}s ago`;
+      const mins = Math.floor(diff / 60);
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      const days = Math.floor(hrs / 24);
+      return `${days}d ago`;
+    }
+
+    function loadLocalProfile() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY));
+        if (saved && saved.name) {
+          profile.name = saved.name;
+          profile.handle = saved.handle || "@zeyad";
+        }
+      } catch (_) {}
+      applyProfileToUI();
+    }
+
+    function applyProfileToUI() {
+      displayHandle.textContent = profile.handle;
+      displayPrompt.textContent = `Send ${profile.name} anonymous messages!`;
+      sentToName.textContent = profile.name;
+      ownerNameInput.value = profile.name;
+      storyFooterHandle.textContent = profile.handle;
+      updateShareUrl();
+    }
+
+    function updateShareUrl() {
+      const cleanName = encodeURIComponent(
+        profile.name.trim().toLowerCase().replace(/\s+/g, "-") || "zeyad"
+      );
+      const base = window.location.href.startsWith("http")
+        ? window.location.href.split("?")[0]
+        : "https://whisperbox.link/zeyad";
+      shareUrlInput.value = base.includes("whisperbox.link")
+        ? `https://whisperbox.link/${cleanName}`
+        : `${base}?to=${cleanName}`;
+    }
+
+    function loadLocalMessages() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY));
+        if (Array.isArray(saved)) {
+          messages = saved;
+        }
+      } catch (_) {
+        messages = [];
+      }
+      renderInbox();
+    }
+
+    function saveLocalMessages() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(messages));
+      } catch (_) {}
+    }
+
+    function updateBadgeCount() {
+      if (isInboxUnlocked && messages.length > 0) {
+        inboxCount.textContent = messages.length;
+        inboxCount.classList.remove("hidden");
+      } else {
+        inboxCount.classList.add("hidden");
+      }
+    }
+
+    function showInboxDirectly() {
+      tabInboxBtn.classList.add("active");
+      tabSendBtn.classList.remove("active");
+      inboxView.classList.remove("hidden");
+      sendView.classList.add("hidden");
+      renderInbox();
+    }
+
+    function switchTab(tab) {
+      if (tab === "send") {
+        tabSendBtn.classList.add("active");
+        tabInboxBtn.classList.remove("active");
+        sendView.classList.remove("hidden");
+        inboxView.classList.add("hidden");
+        return;
+      }
+
+      if (!isInboxUnlocked) {
+        pendingInboxNavigation = true;
+        openPinModal();
+        return;
+      }
+
+      showInboxDirectly();
+    }
+
+    function openPinModal() {
+      pinError.style.display = "none";
+      pinInput.value = "";
+      pinModal.classList.add("open");
+      setTimeout(() => pinInput.focus(), 60);
+    }
+
+    function closePinModal() {
+      pinModal.classList.remove("open");
+      pendingInboxNavigation = false;
+    }
+
+    function lockInbox() {
+      isInboxUnlocked = false;
+      updateBadgeCount();
+      switchTab("send");
+      showToast("Inbox locked");
+    }
+
+    function renderInbox() {
+      updateBadgeCount();
+
+      if (!isInboxUnlocked) {
+        messageList.innerHTML = "";
+        return;
+      }
+
+      if (!messages.length) {
+        messageList.innerHTML = `
+          <div class="empty-state">
+            <span>📭</span>
+            <div>No anonymous messages yet.</div>
+            <div style="font-size: 0.82rem; margin-top: 6px;">Share your link to start receiving messages!</div>
+          </div>
+        `;
+        return;
+      }
+
+      messageList.innerHTML = "";
+      messages.forEach((msg) => {
+        const card = document.createElement("div");
+        card.className = "msg-card";
+
+        const textEl = document.createElement("div");
+        textEl.className = "msg-text";
+        textEl.textContent = msg.text;
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "msg-meta";
+
+        const timeEl = document.createElement("span");
+        timeEl.textContent = formatTime(msg.createdAt);
+
+        const btnsEl = document.createElement("div");
+        btnsEl.className = "msg-btns";
+
+        const storyBtn = document.createElement("button");
+        storyBtn.className = "icon-btn";
+        storyBtn.type = "button";
+        storyBtn.textContent = "Card";
+        storyBtn.addEventListener("click", () => openStoryModal(msg.text));
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "icon-btn del";
+        delBtn.type = "button";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", () => deleteMessage(msg.id));
+
+        btnsEl.appendChild(storyBtn);
+        btnsEl.appendChild(delBtn);
+
+        metaEl.appendChild(timeEl);
+        metaEl.appendChild(btnsEl);
+
+        card.appendChild(textEl);
+        card.appendChild(metaEl);
+        messageList.appendChild(card);
+      });
+    }
+
+    async function addMessage(text) {
+      const cleanText = text.trim();
+      if (!cleanText) return;
+
+      const newMsg = {
+        id: "local_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        text: cleanText,
+        createdAt: Date.now()
+      };
+
+      if (cloudEnabled && db) {
+        await addDoc(collection(db, "messages"), {
+          text: cleanText,
+          createdAt: Date.now(),
+          serverTime: serverTimestamp()
+        });
+      } else {
+        messages.unshift(newMsg);
+        saveLocalMessages();
+        renderInbox();
+      }
+    }
+
+    async function deleteMessage(id) {
+      if (cloudEnabled && db) {
+        try {
+          await deleteDoc(doc(db, "messages", id));
+          showToast("Message deleted");
+        } catch (err) {
+          showToast("Could not delete message");
+        }
+      } else {
+        messages = messages.filter((m) => m.id !== id);
+        saveLocalMessages();
+        renderInbox();
+        showToast("Message deleted");
+      }
+    }
+
+    async function clearAllMessages() {
+      if (!messages.length) return;
+      if (!confirm("Delete all messages in your inbox?")) return;
+
+      if (cloudEnabled && db) {
+        try {
+          await Promise.all(messages.map((m) => deleteDoc(doc(db, "messages", m.id))));
+          showToast("Inbox cleared");
+        } catch (err) {
+          showToast("Error clearing inbox");
+        }
+      } else {
+        messages = [];
+        saveLocalMessages();
+        renderInbox();
+        showToast("Inbox cleared");
+      }
+    }
+
+    function initFirebase() {
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        cloudEnabled = true;
+
+        syncDot.classList.remove("offline");
+        syncText.textContent = "Live Cloud";
+
+        const q = query(collection(db, "messages"), orderBy("createdAt", "desc"));
+        onSnapshot(
+          q,
+          (snapshot) => {
+            messages = snapshot.docs.map((d) => {
+              const data = d.data();
+              return {
+                id: d.id,
+                text: data.text || "",
+                createdAt: data.createdAt || Date.now()
+              };
+            });
+            renderInbox();
+          },
+          (err) => {
+            console.error("Firestore error:", err);
+            syncDot.classList.add("offline");
+            syncText.textContent = "Local Mode";
+            cloudEnabled = false;
+            loadLocalMessages();
+          }
+        );
+      } catch (err) {
+        console.error("Firebase init failed:", err);
+        syncDot.classList.add("offline");
+        syncText.textContent = "Local Mode";
+        cloudEnabled = false;
+        loadLocalMessages();
+      }
+    }
+
+    // Event Listeners
+    tabSendBtn.addEventListener("click", () => switchTab("send"));
+    tabInboxBtn.addEventListener("click", () => switchTab("inbox"));
+    lockInboxBtn.addEventListener("click", lockInbox);
+
+    pinForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (pinInput.value.trim() === SECRET_PIN) {
+        isInboxUnlocked = true;
+        pinModal.classList.remove("open");
+        showToast("Inbox unlocked");
+        if (pendingInboxNavigation) {
+          pendingInboxNavigation = false;
+          showInboxDirectly();
+        } else {
+          renderInbox();
+        }
+      } else {
+        pinError.style.display = "block";
+        pinInput.select();
+      }
+    });
+
+    closePinBtn.addEventListener("click", closePinModal);
+    pinModal.addEventListener("click", (e) => {
+      if (e.target === pinModal) closePinModal();
+    });
+
+    messageForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = messageInput.value.trim();
+      if (!text) return;
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Sending...";
+
+      try {
+        await addMessage(text);
+        messageInput.value = "";
+        composeState.classList.add("hidden");
+        sentState.classList.remove("hidden");
+      } catch (err) {
+        console.error(err);
+        showToast("Failed to send message");
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Send Anonymously ✨";
+      }
+    });
+
+    sendAnotherBtn.addEventListener("click", () => {
+      sentState.classList.add("hidden");
+      composeState.classList.remove("hidden");
+      messageInput.focus();
+    });
+
+    clearAllBtn.addEventListener("click", clearAllMessages);
+
+    // Share Modal
+    openShareBtn.addEventListener("click", () => {
+      updateShareUrl();
+      shareModal.classList.add("open");
+    });
+
+    closeShareBtn.addEventListener("click", () => shareModal.classList.remove("open"));
+    shareModal.addEventListener("click", (e) => {
+      if (e.target === shareModal) shareModal.classList.remove("open");
+    });
+
+    ownerNameInput.addEventListener("input", () => {
+      const val = ownerNameInput.value.trim() || "Zeyad";
+      profile.name = val;
+      const slug = val.toLowerCase().replace(/[^a-z0-9]+/g, "");
+      profile.handle = `@${slug || "zeyad"}`;
+      try {
+        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+      } catch (_) {}
+      applyProfileToUI();
+    });
+
+    copyLinkBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(shareUrlInput.value);
+        showToast("Link copied to clipboard!");
+      } catch (_) {
+        shareUrlInput.select();
+        document.execCommand("copy");
+        showToast("Link copied!");
+      }
+    });
+
+    // Story Card Modal
+    function openStoryModal(questionText) {
+      storyQuestionText.textContent = questionText;
+      storyReplyInput.value = "";
+      storyReplyPreview.textContent = "";
+      storyFooterHandle.textContent = profile.handle;
+      storyModal.classList.add("open");
+    }
+
+    closeStoryBtn.addEventListener("click", () => storyModal.classList.remove("open"));
+    storyModal.addEventListener("click", (e) => {
+      if (e.target === storyModal) storyModal.classList.remove("open");
+    });
+
+    storyReplyInput.addEventListener("input", () => {
+      storyReplyPreview.textContent = storyReplyInput.value;
+    });
+
+    copyStoryTextBtn.addEventListener("click", async () => {
+      const q = storyQuestionText.textContent;
+      const r = storyReplyInput.value.trim();
+      const formatted = r
+        ? `"${q}"
+
+↳ ${profile.name}: ${r}`
+        : `"${q}" — ${profile.handle}`;
+
+      try {
+        await navigator.clipboard.writeText(formatted);
+        showToast("Copied Q&A text!");
+      } catch (_) {
+        showToast("Could not copy automatically");
+      }
+    });
+
+    // Boot
+    loadLocalProfile();
+    initFirebase();
+  </script>
+</body>
+</html>
